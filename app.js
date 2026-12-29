@@ -5,8 +5,8 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 
 // Exact filenames of your two uploaded images
-const IMG1_NAME = 'WhatsApp Image 2026-12-29 at 5.57.01 PM.jpeg';
-const IMG2_NAME = 'WhatsApp Image 2026-12-29 at 5.57.25 PM.jpeg';
+const IMG1_NAME = 'server.js/WhatsApp Image 2026-12-29 at 5.57.01 PM.jpeg';
+const IMG2_NAME = 'server.js/WhatsApp Image 2026-12-29 at 5.57.25 PM.jpeg';
 
 const html = `<!DOCTYPE html>
 <html lang="en">
