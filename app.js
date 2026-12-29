@@ -1,6 +1,12 @@
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 
 const PORT = process.env.PORT || 3000;
+
+// Exact filenames of your two uploaded images
+const IMG1_NAME = 'WhatsApp Image 2026-12-29 at 5.57.01 PM.jpeg';
+const IMG2_NAME = 'WhatsApp Image 2026-12-29 at 5.57.25 PM.jpeg';
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -21,7 +27,6 @@ const html = `<!DOCTYPE html>
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -53,7 +58,6 @@ const html = `<!DOCTYPE html>
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 1;
-      transition: opacity 0.3s ease;
     }
 
     nav {
@@ -83,7 +87,6 @@ const html = `<!DOCTYPE html>
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      user-select: none;
     }
 
     .logo-dot {
@@ -122,11 +125,7 @@ const html = `<!DOCTYPE html>
       font-weight: 600;
       border: none;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
     }
-
-    .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-sm:active { transform: scale(0.95); }
 
     main {
       position: relative;
@@ -139,7 +138,7 @@ const html = `<!DOCTYPE html>
     .hero {
       text-align: center;
       max-width: 820px;
-      margin: 0 auto 90px;
+      margin: 0 auto 80px;
     }
 
     .badge {
@@ -154,11 +153,7 @@ const html = `<!DOCTYPE html>
       color: var(--muted);
       margin-bottom: 28px;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.15s;
     }
-
-    .badge:hover { border-color: var(--border-hover); color: var(--text); }
-    .badge:active { transform: scale(0.96); }
 
     .pulse {
       width: 7px;
@@ -206,19 +201,10 @@ const html = `<!DOCTYPE html>
       padding: 14px 28px;
       border-radius: 12px;
       font-weight: 600;
-      font-size: 0.98rem;
       border: 1px solid rgba(255,255,255,0.15);
       box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s;
     }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 40px rgba(99, 102, 241, 0.5);
-    }
-
-    .btn-primary:active { transform: scale(0.96); }
 
     .btn-secondary {
       background: var(--surface);
@@ -226,18 +212,59 @@ const html = `<!DOCTYPE html>
       padding: 14px 28px;
       border-radius: 12px;
       font-weight: 600;
-      font-size: 0.98rem;
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
     }
 
-    .btn-secondary:hover {
+    /* Gallery Section */
+    .section-title {
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.25s, transform 0.2s;
+    }
+
+    .media-card:hover {
       border-color: var(--border-hover);
-      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-4px);
     }
 
-    .btn-secondary:active { transform: scale(0.96); }
+    .media-card:active { transform: scale(0.98); }
+
+    .media-card img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+
+    .media-caption {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .media-caption strong { color: var(--text); }
 
     .bento {
       display: grid;
@@ -251,47 +278,20 @@ const html = `<!DOCTYPE html>
       border-radius: 20px;
       padding: 28px;
       backdrop-filter: blur(12px);
-      transition: border-color 0.25s, transform 0.15s, background 0.2s;
-      position: relative;
-      overflow: hidden;
+      transition: border-color 0.25s, transform 0.15s;
       cursor: pointer;
-      user-select: none;
     }
 
-    .card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-3px);
-      background: rgba(255, 255, 255, 0.045);
-    }
-
+    .card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
     .card:active { transform: scale(0.98); }
-
     .card.wide { grid-column: span 2; }
-
-    .card h3 {
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.55;
-    }
-
-    .card-hint {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 0.78rem;
-      color: var(--accent-2);
-      opacity: 0.85;
-    }
+    .card h3 { font-size: 1.25rem; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+    .card-hint { display: inline-block; margin-top: 14px; font-size: 0.78rem; color: var(--accent-2); }
 
     .stat {
       font-size: 2.8rem;
       font-weight: 800;
-      letter-spacing: -0.04em;
       margin-top: 16px;
       background: linear-gradient(90deg, #fff, var(--accent-2));
       -webkit-background-clip: text;
@@ -314,12 +314,12 @@ const html = `<!DOCTYPE html>
     .term-dim { color: #52525b; }
     .term-ok { color: #34d399; }
 
-    /* Modal */
+    /* Lightbox / Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -329,46 +329,14 @@ const html = `<!DOCTYPE html>
 
     .modal-backdrop.open { display: flex; }
 
-    .modal {
-      background: #0c0c10;
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 16px;
       border: 1px solid var(--border-hover);
-      border-radius: 20px;
-      padding: 28px;
-      max-width: 460px;
-      width: 100%;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-      animation: pop 0.18s ease-out;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.8);
     }
 
-    @keyframes pop {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .modal h2 { font-size: 1.35rem; margin-bottom: 10px; }
-    .modal p { color: var(--muted); font-size: 0.92rem; line-height: 1.55; margin-bottom: 20px; }
-
-    .modal-input {
-      width: 100%;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 0.95rem;
-      margin-bottom: 16px;
-      outline: none;
-    }
-
-    .modal-input:focus { border-color: var(--accent); }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -383,13 +351,9 @@ const html = `<!DOCTYPE html>
       z-index: 200;
       opacity: 0;
       transition: transform 0.25s ease, opacity 0.25s ease;
-      pointer-events: none;
     }
 
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     footer {
       text-align: center;
@@ -401,7 +365,7 @@ const html = `<!DOCTYPE html>
     }
 
     @media (max-width: 768px) {
-      .bento { grid-template-columns: 1fr; }
+      .gallery, .bento { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; }
       .nav-links { display: none; }
     }
@@ -417,11 +381,11 @@ const html = `<!DOCTYPE html>
         <span class="logo-dot"></span> AETHER
       </div>
       <div class="nav-links">
+        <a href="#showcase">Showcase</a>
         <a href="#platform">Platform</a>
         <a href="#edge">Edge Network</a>
-        <button onclick="openModal('docs')">Docs</button>
       </div>
-      <button class="btn-sm" onclick="openModal('console')">Launch Console</button>
+      <button class="btn-sm" onclick="showToast('Console ready!')">Launch Console</button>
     </div>
   </nav>
 
@@ -430,11 +394,30 @@ const html = `<!DOCTYPE html>
       <button class="badge" onclick="showToast('v4.2 Edge Engine is online across 42 regions')">
         <span class="pulse"></span> v4.2 Edge Engine is now live
       </button>
-      <h1>Pavan Mang kas kay.<br/>Scale without limits.</h1>
-      <p>The intelligent compute platform engineered for modern teams. Deploy globally in milliseconds with zero-config observability and built-in AI routing.</p>
+      <h1>Build faster.<br/>Scale without limits.</h1>
+      <p>The intelligent compute platform engineered for modern teams. Deploy globally in milliseconds with zero-config observability.</p>
       <div class="cta-group">
-        <button class="btn-primary" onclick="openModal('console')">Start Building Free</button>
-        <button class="btn-secondary" onclick="openModal('docs')">Read Documentation</button>
+        <a href="#showcase"><button class="btn-primary">View Showcase</button></a>
+        <a href="#platform"><button class="btn-secondary">Explore Platform</button></a>
+      </div>
+    </section>
+
+    <h2 class="section-title" id="showcase">Featured Showcase</h2>
+    <section class="gallery">
+      <div class="media-card" onclick="openLightbox('/img1.jpg')">
+        <img src="/img1.jpg" alt="SpaceX Handshake" />
+        <div class="media-caption">
+          <strong>Orbital Launch</strong>
+          <span>Tap to expand →</span>
+        </div>
+      </div>
+
+      <div class="media-card" onclick="openLightbox('/img2.jpg')">
+        <img src="/img2.jpg" alt="Custom Suit Portrait" />
+        <div class="media-caption">
+          <strong>Bio-Armor Edition</strong>
+          <span>Tap to expand →</span>
+        </div>
       </div>
     </section>
 
@@ -453,41 +436,19 @@ const html = `<!DOCTYPE html>
 
       <div class="card" id="edge" onclick="pingLatency()">
         <h3>Sub-20ms Latency</h3>
-        <p>Traffic is routed to the nearest active node using real-time congestion telemetry.</p>
+        <p>Traffic is routed to the nearest active node using real-time telemetry.</p>
         <div class="stat" id="latency">14ms</div>
         <span class="card-hint">Tap to re-ping edge node →</span>
-      </div>
-
-      <div class="card" onclick="showToast('mTLS & DDoS Shield: Active (99.99% SLA)')">
-        <h3>Zero-Trust Security</h3>
-        <p>End-to-end mTLS, automated DDoS mitigation, and hardware-isolated sandboxes.</p>
-        <div class="stat">99.99%</div>
-        <span class="card-hint">Tap to check security status →</span>
-      </div>
-
-      <div class="card wide" onclick="showToast('Auto-scaling ready: 0 → 10M+ concurrent reqs')">
-        <h3>Adaptive Auto-Scaling</h3>
-        <p>From zero to millions of concurrent requests with no cold starts or manual cluster tuning. Pay strictly for active compute time.</p>
-        <span class="card-hint">Tap to inspect scaling mode →</span>
       </div>
     </section>
 
     <footer>
-      Served natively via Node.js • Interactive touch & click enabled
+      Served natively via Node.js • Tap any image or card to interact
     </footer>
   </main>
 
-  <!-- Interactive Modal -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
-    <div class="modal" onclick="event.stopPropagation()">
-      <h2 id="modalTitle">Launch Console</h2>
-      <p id="modalBody">Enter your project name to spin up a new edge environment.</p>
-      <input type="text" class="modal-input" id="modalInput" placeholder="my-awesome-app" />
-      <div class="modal-actions">
-        <button class="btn-secondary" style="padding:10px 18px;font-size:0.88rem" onclick="closeModal()">Close</button>
-        <button class="btn-primary" id="modalConfirm" style="padding:10px 18px;font-size:0.88rem" onclick="confirmModal()">Continue</button>
-      </div>
-    </div>
+  <div class="modal-backdrop" id="lightbox" onclick="closeLightbox()">
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Expanded view" />
   </div>
 
   <div class="toast" id="toast"></div>
@@ -499,29 +460,30 @@ const html = `<!DOCTYPE html>
       spotlight.style.top = e.clientY + 'px';
     });
 
-    // Toast helper
     let toastTimer;
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    // Latency ping
-    const latencyEl = document.getElementById('latency');
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
     function pingLatency() {
       const ms = Math.floor(Math.random() * 8) + 9;
-      latencyEl.textContent = ms + 'ms';
+      document.getElementById('latency').textContent = ms + 'ms';
       showToast('Pinged nearest edge node: ' + ms + 'ms');
     }
-    setInterval(() => {
-      const ms = Math.floor(Math.random() * 6) + 11;
-      latencyEl.textContent = ms + 'ms';
-    }, 3200);
 
-    // Simulated deploy terminal
     let deploying = false;
     function runDeploy() {
       if (deploying) return;
@@ -529,9 +491,9 @@ const html = `<!DOCTYPE html>
       const term = document.getElementById('terminal');
       term.innerHTML = '<div><span class="term-dim">$</span> aether deploy --prod</div>';
       const steps = [
-        '<div><span class="term-dim">›</span> Bundling edge workers... <span class="term-ok">done (' + (90 + Math.floor(Math.random() * 60)) + 'ms)</span></div>',
+        '<div><span class="term-dim">›</span> Bundling edge workers... <span class="term-ok">done</span></div>',
         '<div><span class="term-dim">›</span> Distributing to global nodes... <span class="term-ok">42/42 online</span></div>',
-        '<div><span class="term-ok">✓ Deployed to https://app-' + Math.floor(Math.random() * 900 + 100) + '.aether.dev</span></div>'
+        '<div><span class="term-ok">✓ Deployed to https://app.aether.dev</span></div>'
       ];
       steps.forEach((line, i) => {
         setTimeout(() => {
@@ -543,54 +505,35 @@ const html = `<!DOCTYPE html>
         }, (i + 1) * 450);
       });
     }
-
-    // Modal logic
-    let currentModal = '';
-    function openModal(type) {
-      currentModal = type;
-      const title = document.getElementById('modalTitle');
-      const body = document.getElementById('modalBody');
-      const input = document.getElementById('modalInput');
-      const confirm = document.getElementById('modalConfirm');
-
-      if (type === 'console') {
-        title.textContent = 'Launch Console';
-        body.textContent = 'Enter a project name to create your new edge environment.';
-        input.style.display = 'block';
-        input.value = '';
-        confirm.textContent = 'Create Project';
-      } else {
-        title.textContent = 'Quick Documentation';
-        body.textContent = 'Install the CLI with "npm i -g aether-cli" and run "aether deploy" from any folder to publish globally.';
-        input.style.display = 'none';
-        confirm.textContent = 'Copy Command';
-      }
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-    }
-
-    function confirmModal() {
-      if (currentModal === 'console') {
-        const name = document.getElementById('modalInput').value.trim() || 'new-app';
-        closeModal();
-        showToast('Created project "' + name + '"!');
-      } else {
-        navigator.clipboard?.writeText('npm i -g aether-cli');
-        closeModal();
-        showToast('Copied: npm i -g aether-cli');
-      }
-    }
   </script>
 </body>
 </html>`;
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/img1.jpg') {
+    const filePath = path.join(__dirname, IMG1_NAME);
+    return serveImage(filePath, res);
+  }
+  if (req.url === '/img2.jpg') {
+    const filePath = path.join(__dirname, IMG2_NAME);
+    return serveImage(filePath, res);
+  }
+
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(html);
 });
+
+function serveImage(filePath, res) {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Image not found: ' + path.basename(filePath));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    res.end(data);
+  });
+}
 
 server.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
