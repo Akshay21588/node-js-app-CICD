@@ -321,7 +321,7 @@ const html = `<!DOCTYPE html>
   <main>
     <section class="hero">
       <div class="badge"><span class="pulse"></span> v4.2 Edge Engine is now live</div>
-      <h1>Build faster.<br/>Scale without limits.</h1>
+      <h1>Abhyas Kar Gandu Pavanya.<br/>Scale without limits.</h1>
       <p>The intelligent compute platform engineered for modern teams. Deploy globally in milliseconds with zero-config observability and built-in AI routing.</p>
       <div class="cta-group">
         <a href="#deploy" class="btn-primary">Start Building Free</a>
