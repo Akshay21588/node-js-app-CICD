@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        SERVER_IP      = '3.237.173.6'
+        SERVER_IP      = '34.228.22.180'
         SSH_CREDENTIAL = 'node-app-key'
         REPO_URL       = 'https://github.com/Akshay21588/node-js-app-CICD.git'
         BRANCH         = 'main'
