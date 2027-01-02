@@ -1,12 +1,6 @@
 const http = require('http');
-const fs = require('fs');
-const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-
-// Exact filenames of your two uploaded images
-const IMG1_NAME = 'server.js/WhatsApp Image 2026-12-29 at 5.57.01 PM.jpeg';
-const IMG2_NAME = 'server.js/WhatsApp Image 2026-12-29 at 5.57.25 PM.jpeg';
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -216,7 +210,7 @@ const html = `<!DOCTYPE html>
       cursor: pointer;
     }
 
-    /* Gallery Section */
+    /* Regions Status Section */
     .section-title {
       font-size: 1.6rem;
       letter-spacing: -0.03em;
@@ -224,47 +218,49 @@ const html = `<!DOCTYPE html>
       text-align: center;
     }
 
-    .gallery {
+    .regions-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      margin-bottom: 60px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
     }
 
-    .media-card {
+    .region-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
+      border-radius: 16px;
+      padding: 20px;
       cursor: pointer;
       transition: border-color 0.25s, transform 0.2s;
     }
 
-    .media-card:hover {
+    .region-card:hover {
       border-color: var(--border-hover);
-      transform: translateY(-4px);
+      transform: translateY(-3px);
     }
 
-    .media-card:active { transform: scale(0.98); }
+    .region-card:active { transform: scale(0.98); }
 
-    .media-card img {
-      width: 100%;
-      height: 360px;
-      object-fit: cover;
-      object-position: top;
-      display: block;
-    }
-
-    .media-caption {
-      padding: 16px 20px;
+    .region-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
-      color: var(--muted);
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #34d399;
+      font-family: "SF Mono", "Fira Code", monospace;
     }
 
-    .media-caption strong { color: var(--text); }
+    .region-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .region-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
     .bento {
       display: grid;
@@ -314,29 +310,6 @@ const html = `<!DOCTYPE html>
     .term-dim { color: #52525b; }
     .term-ok { color: #34d399; }
 
-    /* Lightbox / Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .lightbox-img {
-      max-width: 92vw;
-      max-height: 85vh;
-      border-radius: 16px;
-      border: 1px solid var(--border-hover);
-      box-shadow: 0 24px 80px rgba(0,0,0,0.8);
-    }
-
     .toast {
       position: fixed;
       bottom: 24px;
@@ -365,7 +338,8 @@ const html = `<!DOCTYPE html>
     }
 
     @media (max-width: 768px) {
-      .gallery, .bento { grid-template-columns: 1fr; }
+      .regions-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; }
       .nav-links { display: none; }
     }
@@ -381,7 +355,7 @@ const html = `<!DOCTYPE html>
         <span class="logo-dot"></span> AETHER
       </div>
       <div class="nav-links">
-        <a href="#showcase">Showcase</a>
+        <a href="#regions">Regions</a>
         <a href="#platform">Platform</a>
         <a href="#edge">Edge Network</a>
       </div>
@@ -397,27 +371,35 @@ const html = `<!DOCTYPE html>
       <h1>Build faster.<br/>Scale without limits.</h1>
       <p>The intelligent compute platform engineered for modern teams. Deploy globally in milliseconds with zero-config observability.</p>
       <div class="cta-group">
-        <a href="#showcase"><button class="btn-primary">View Showcase</button></a>
-        <a href="#platform"><button class="btn-secondary">Explore Platform</button></a>
+        <a href="#platform"><button class="btn-primary">Explore Platform</button></a>
+        <a href="#regions"><button class="btn-secondary">Live Regions</button></a>
       </div>
     </section>
 
-    <h2 class="section-title" id="showcase">Featured Showcase</h2>
-    <section class="gallery">
-      <div class="media-card" onclick="openLightbox('/img1.jpg')">
-        <img src="/img1.jpg" alt="SpaceX Handshake" />
-        <div class="media-caption">
-          <strong>Orbital Launch</strong>
-          <span>Tap to expand →</span>
-        </div>
+    <h2 class="section-title" id="regions">Global Edge Status</h2>
+    <section class="regions-grid">
+      <div class="region-card" onclick="pingRegion(this, 'us-east-1', 12, 24)">
+        <div class="region-top"><span>us-east-1</span><span>● Operational</span></div>
+        <div class="region-name">Virginia, US</div>
+        <div class="region-meta"><span class="reg-ms">18ms</span> • 99.99% uptime</div>
       </div>
 
-      <div class="media-card" onclick="openLightbox('/img2.jpg')">
-        <img src="/img2.jpg" alt="Custom Suit Portrait" />
-        <div class="media-caption">
-          <strong>Bio-Armor Edition</strong>
-          <span>Tap to expand →</span>
-        </div>
+      <div class="region-card" onclick="pingRegion(this, 'eu-west-1', 20, 38)">
+        <div class="region-top"><span>eu-west-1</span><span>● Operational</span></div>
+        <div class="region-name">Dublin, IE</div>
+        <div class="region-meta"><span class="reg-ms">26ms</span> • 99.99% uptime</div>
+      </div>
+
+      <div class="region-card" onclick="pingRegion(this, 'ap-south-1', 8, 19)">
+        <div class="region-top"><span>ap-south-1</span><span>● Operational</span></div>
+        <div class="region-name">Mumbai, IN</div>
+        <div class="region-meta"><span class="reg-ms">11ms</span> • 99.98% uptime</div>
+      </div>
+
+      <div class="region-card" onclick="pingRegion(this, 'ap-northeast-1', 28, 45)">
+        <div class="region-top"><span>ap-northeast-1</span><span>● Operational</span></div>
+        <div class="region-name">Tokyo, JP</div>
+        <div class="region-meta"><span class="reg-ms">34ms</span> • 99.99% uptime</div>
       </div>
     </section>
 
@@ -443,13 +425,9 @@ const html = `<!DOCTYPE html>
     </section>
 
     <footer>
-      Served natively via Node.js • Tap any image or card to interact
+      Served natively via Node.js • Tap any card to interact
     </footer>
   </main>
-
-  <div class="modal-backdrop" id="lightbox" onclick="closeLightbox()">
-    <img class="lightbox-img" id="lightboxImg" src="" alt="Expanded view" />
-  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -469,13 +447,10 @@ const html = `<!DOCTYPE html>
       toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightbox').classList.add('open');
-    }
-
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('open');
+    function pingRegion(el, code, min, max) {
+      const ms = Math.floor(Math.random() * (max - min + 1)) + min;
+      el.querySelector('.reg-ms').textContent = ms + 'ms';
+      showToast(code + ' responded in ' + ms + 'ms');
     }
 
     function pingLatency() {
@@ -510,30 +485,9 @@ const html = `<!DOCTYPE html>
 </html>`;
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/img1.jpg') {
-    const filePath = path.join(__dirname, IMG1_NAME);
-    return serveImage(filePath, res);
-  }
-  if (req.url === '/img2.jpg') {
-    const filePath = path.join(__dirname, IMG2_NAME);
-    return serveImage(filePath, res);
-  }
-
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(html);
 });
-
-function serveImage(filePath, res) {
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('Image not found: ' + path.basename(filePath));
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
-    res.end(data);
-  });
-}
 
 server.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
